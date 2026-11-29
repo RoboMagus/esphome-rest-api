@@ -3,6 +3,7 @@
 #include "esphome/components/json/json_util.h"
 #include "esphome/core/progmem.h"
 #include "esphome/components/network/util.h"
+#include "esphome/core/alloc_helpers.h"
 #include "esphome/core/application.h"
 #include "esphome/core/defines.h"
 #include "esphome/core/entity_base.h"
@@ -34,10 +35,11 @@ void RestApi::setup() {
 void RestApi::loop() { }
 
 void RestApi::dump_config() {
+  char buf[network::USE_ADDRESS_BUFFER_SIZE];
   ESP_LOGCONFIG(TAG,
                 "REST API:\n"
                 "  Address: %s:%u",
-                network::get_use_address(), this->base_->get_port());
+                network::get_use_address_to(buf), this->base_->get_port());
 }
 float RestApi::get_setup_priority() const { return setup_priority::WIFI - 1.0f; }
 
