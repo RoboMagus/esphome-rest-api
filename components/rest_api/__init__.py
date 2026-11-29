@@ -39,7 +39,7 @@ CONFIG_SCHEMA = cv.All(
                 cv.conflicts_with_component(CONF_WEB_SERVER),
                 cv.port,
             ),
-            cv.OnlyWithout(CONF_AUTH, CONF_WEB_SERVER, default=80): cv.All(
+            cv.Optional(CONF_AUTH): cv.All(
                 cv.conflicts_with_component(CONF_WEB_SERVER),
                 cv.Schema(
                     {
@@ -87,10 +87,10 @@ async def to_code(config):
 
     if CONF_PORT in config:
         cg.add(paren.set_port(config[CONF_PORT]))
-    if CONF_AUTH in config:
+    if auth := config.get(CONF_AUTH):
         cg.add_define("USE_WEBSERVER_AUTH")
-        cg.add(paren.set_auth_username(config[CONF_AUTH][CONF_USERNAME]))
-        cg.add(paren.set_auth_password(config[CONF_AUTH][CONF_PASSWORD]))
+        cg.add(paren.set_auth_username(auth[CONF_USERNAME]))
+        cg.add(paren.set_auth_password(auth[CONF_PASSWORD]))
 
     if CONF_EVENT_SENSOR in config:
         evt = await text_sensor.new_text_sensor(config[CONF_EVENT_SENSOR])
